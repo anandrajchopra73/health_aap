@@ -1,0 +1,90 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    
+    "community": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    
+    "partners": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    
+    "messages": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    
+    "insights": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    
+    "wellness": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    
+    "foodLogs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    
+    "doctorPanel": {
+      "doctors": {
+        "$doctorId": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid == $doctorId"
+        }
+      },
+      "patients": {
+        "$patientId": {
+          ".read": "auth != null && (auth.uid == $patientId || root.child('doctorPanel/patientDoctorShares').child($patientId).child(auth.uid).child('active').val() == true)",
+          ".write": "auth != null && auth.uid == $patientId"
+        }
+      },
+      "messages": {
+        "$patientId": {
+          "$doctorId": {
+            ".read": "auth != null && (auth.uid == $patientId || auth.uid == $doctorId)",
+            ".write": "auth != null && (auth.uid == $patientId || auth.uid == $doctorId)"
+          }
+        }
+      },
+      "alerts": {
+        "$patientId": {
+          "$alertId": {
+            ".read": "auth != null && (auth.uid == $patientId || data.child('doctorId').val() == auth.uid)",
+            ".write": "auth != null && (auth.uid == $patientId || newData.child('doctorId').val() == auth.uid)"
+          }
+        }
+      },
+      "patientDoctorShares": {
+        "$patientId": {
+          "$doctorId": {
+            ".read": "auth != null && (auth.uid == $patientId || auth.uid == $doctorId)",
+            ".write": "auth != null && (auth.uid == $patientId || auth.uid == $doctorId)"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "543992374773",
+    "firebase_url": "https://healthora-e3fe9-default-rtdb.firebaseio.com",
+    "project_id": "healthora-e3fe9",
+    "storage_bucket": "healthora-e3fe9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:543992374773:android:47eb243f9d392e11726cbc",
+        "android_client_info": {
+          "package_name": "com.healthora.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB991XnnXQNaGrYgYJLCfWt50hYbYOtP80"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

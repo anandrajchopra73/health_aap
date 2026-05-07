@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isDoctor() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/doctors/$(request.auth.uid));
+    }
+    
+    function isPatient() {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Doctors collection - stores doctor profiles from Doctor Panel
+    match /doctors/{doctorId} {
+      allow read: if isAuthenticated() && (isOwner(doctorId) || isPatient());
+      allow create: if isAuthenticated() && isOwner(doctorId);
+      allow update: if isAuthenticated() && isOwner(doctorId);
+      allow delete: if isAuthenticated() && isOwner(doctorId);
+    }
+
+    // Patients collection - stores patient profiles shared with doctors
+    match /patients/{patientId} {
+      allow read: if isDoctor() || (isPatient() && isOwner(patientId));
+      allow create: if isPatient() && isOwner(patientId);
+      allow update: if isPatient() && isOwner(patientId);
+      allow delete: if false; // Only admins can delete
+    }
+
+    // Messages collection - patient-doctor communication
+    match /messages/{messageId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.senderId == request.auth.uid || 
+         resource.data.receiverId == request.auth.uid);
+      allow create: if isAuthenticated() && 
+        (request.resource.data.senderId == request.auth.uid);
+      allow update: if isAuthenticated() && 
+        (resource.data.senderId == request.auth.uid || 
+         resource.data.receiverId == request.auth.uid);
+      allow delete: if false;
+    }
+
+    // Alerts collection - doctor alerts to patients
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.patientId == request.auth.uid || 
+         resource.data.doctorId == request.auth.uid);
+      allow create: if isDoctor();
+      allow update: if isAuthenticated() && 
+        (resource.data.patientId == request.auth.uid || 
+         resource.data.doctorId == request.auth.uid);
+      allow delete: if false;
+    }
+    
+    // Patient-Doctor sharing relationships
+    match /patientDoctorShares/{shareId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.patientId == request.auth.uid || 
+         resource.data.doctorId == request.auth.uid);
+      allow create: if isPatient() && 
+        request.resource.data.patientId == request.auth.uid;
+      allow update: if isAuthenticated() && 
+        (resource.data.patientId == request.auth.uid || 
+         resource.data.doctorId == request.auth.uid);
+      allow delete: if false;
+    }
+    
+    // Health records shared with doctors
+    match /sharedHealthRecords/{recordId} {
+      allow read: if isAuthenticated() && 
+        (resource.data.patientId == request.auth.uid || 
+         resource.data.doctorId == request.auth.uid);
+      allow create: if isPatient() && 
+        request.resource.data.patientId == request.auth.uid;
+      allow update: if isPatient() && 
+        resource.data.patientId == request.auth.uid;
+      allow delete: if isPatient() && 
+        resource.data.patientId == request.auth.uid;
+    }
+    
+    // User profiles (patients)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (isOwner(userId) || isDoctor());
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAuthenticated() && isOwner(userId);
+      allow delete: if isAuthenticated() && isOwner(userId);
+    }
+  }
+}
